@@ -1,5 +1,6 @@
 import Observation
 import SwiftUI
+import UIKit
 
 /// Whether the light interface (Prefs) is on: panels and bars go light grey with dark text.
 @Observable
@@ -26,13 +27,14 @@ final class Look {
         case .problem: true
         }
     }
-
+    
     /// How big `part` shows next to the rest of the interface.
     func scale(_ part: InterfacePart) -> CGFloat {
-        partScales[part] ?? 1
+        let base = partScales[part] ?? 1
+        return UIDevice.current.userInterfaceIdiom == .phone ? base * 0.70 : base
+        }
     }
-}
-
+    
 extension Color {
     /// A colour from 0xAARRGGBB, in sRGB.
     init(argb: UInt32) {
@@ -104,7 +106,10 @@ enum Pc {
     /// How far down the top bar reaches as it shows (a plugin may size it): what hangs from it
     /// hangs from there.
     static var barShown: CGFloat { barHeight * Look.shared.scale(.topBar) }
-    static let barMargin: CGFloat = 40
+        static var barMargin: CGFloat {
+        UIDevice.current.userInterfaceIdiom == .phone ? 12 : 40
+    }
+
     static let barButtonWidth: CGFloat = 44
     static let barButtonHeight: CGFloat = 38
     static let galleryWidth: CGFloat = 58
