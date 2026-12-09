@@ -10,17 +10,16 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ipad-${{ github.ref }}
-  # a newer push's build replaces one still running
   cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
-  RUST_VERSION: "1.99.0"
+  RUST_VERSION: "1.90.0"
 
 jobs:
   ipa:
@@ -46,6 +45,14 @@ jobs:
 
       - name: Build the IPA
         run: bash ios/build-ipa.sh
+
+      - name: Upload IPA to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: iphone-latest
+          name: ProCraft iPhone Build
+          files: dist/*.ipa
+          prerelease: true
 
       - uses: actions/upload-artifact@v4
         with:
